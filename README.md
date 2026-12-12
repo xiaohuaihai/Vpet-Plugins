@@ -20,7 +20,6 @@ VPet_mod/
 ├── VPet.Plugin.VoiceLight/
 │   ├── 1302_语音关灯/
 │   └── *.cs / *.xaml
-├── tools/new-repo.sh           # 终端建 GitHub 仓库的小工具
 └── *.md                        # 使用文档、调研笔记
 ```
 
