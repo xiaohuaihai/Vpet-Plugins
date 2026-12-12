@@ -1,0 +1,45 @@
+提醒喝水小助手萝莉斯#Lolis the Water Reminder Helper:|
+一直都是主人在照顾萝莉斯，现在萝莉斯长大了，也想给忙碌的主人一点关怀。她会提醒你按时喝水、起身活动，还会在下班时间到来时喊你一声。你也可以设定免打扰时段，让萝莉斯在指定时间安静下来～#For as long as you can remember, you've been taking care of Lolis. Now she's grown up and wants to return the favor — she'll remind you to drink water, get up and stretch, and let you know when it's time to leave work. You can also set a quiet period so she knows when to stay silent.:|
+启用#Enable:|
+关闭#Disable:|
+提醒喝水小助手萝莉斯设置#Lolis the Water Reminder Helper Settings:|
+提醒喝水小助手萝莉斯已启用！#Lolis the Water Reminder Helper enabled!:|
+提醒喝水小助手萝莉斯已关闭。#Lolis the Water Reminder Helper disabled.:|
+提醒喝水小助手萝莉斯菜单加载失败：#Failed to load Lolis the Water Reminder Helper menu:|
+喝水提醒#Water Reminder:|
+久坐提醒#Sedentary Reminder:|
+下班提醒#Off-work Reminder:|
+免打扰#Do Not Disturb:|
+间隔（分钟）#Interval (minutes):|
+下班时间#Off-work Time:|
+提前提醒（分钟）#Remind Ahead (minutes):|
+安静时段#Quiet Hours:|
+保存#Save:|
+设置#Settings:|
+测试喝水提醒#Test water reminder:|
+暂停一小时#Pause for 1 Hour:|
+恢复提醒#Resume Reminders:|
+已恢复提醒。#Reminders resumed.:|
+已暂停一小时，需要时点「恢复提醒」继续。#Paused for one hour. Click "Resume Reminders" to continue.:|
+喝水时间到！喝杯水，休息一下吧～#Time for water! Take a sip and relax~:|
+该喝水啦，别等到口渴才想起来哦～#Hydration time! Don't wait until you're thirsty~:|
+{0}，刚才只顾着聊，有没有喝口水呀？#{0}! You were chatting so hard — have you had any water?:|
+{0}，嗓子还润着呢？记得喝两口水哦～#{0}, throat still feeling fresh? Remember to take a couple of sips~:|
+主人#master:|
+坐太久啦，站起来伸个懒腰吧～#You've been sitting too long. Stand up and stretch~:|
+久坐提醒：起来走两步，活动一下肩颈～#Sedentary reminder: walk a few steps and loosen your shoulders~:|
+快下班啦，整理一下东西准备回家吧～#Almost time to leave! Wrap things up~:|
+下班时间到，今天也辛苦啦！#It's off-work time. Good job today!:|
+仅按中国工作日提醒#Only remind on Chinese workdays:|
+休息日关怀文案#Rest-day care messages:|
+内置工作日数据：{0}–{1}#Built-in workday data: {0}–{1}:|
+内置工作日数据已过期，请检查 MOD 更新#Built-in workday data is out of date. Check for a MOD update.:|
+萝莉斯#Lolis:|
+{0}，明天不用上班啦，{1}已经提前开心起来了～#{0}, no work tomorrow! {1} is already excited~:|
+{0}，今晚早点睡，明天就可以和{1}慢慢玩了～#{0}, get some sleep early tonight — tomorrow you and {1} can take it easy~:|
+嘿嘿~{0}今天看起来好放松呀！既然今天是{0}的休息日，那我们可以一起做些有趣的事情喵~#Hehe~ {0} looks so relaxed today! Since it's {0}'s day off, let's do something fun together, meow~:|
+{0}{0}~你看我新学会的舞蹈动作，怎么样？可爱吗？（眨眨眼，俏皮地转了个圈）#{0}{0}~ Check out the dance move I learned! How is it? Cute? (winks and does a playful spin):|
+诶嘿~其实我最近还学会了抓娃娃机的小技巧呢，要不要一起去游戏厅玩玩看？（眼睛闪闪发光，期待地看着你）#Hehe~ I've actually picked up some claw-machine tricks lately. Wanna go try our luck at the arcade? (eyes sparkling, looking at you expectantly):|
+或者我们可以在家玩《虚拟主播模拟器》！我已经准备好新的挑战任务啦！（兴奋地搓搓手）#Or we could play Virtual Streamer Simulator at home! I've got a new challenge ready! (rubbing hands excitedly):|
+{0}陪{1}一起玩嘛~求求你啦~（抱住你的胳膊，轻轻摇晃）#{0}, play with {1}, pretty please~? (hugs your arm and gently shakes it):|
+工作日数据需要更新啦，去创意工坊看看新版本吧～#The workday data needs updating — check the Workshop for a new version~:|

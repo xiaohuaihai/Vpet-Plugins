@@ -1,0 +1,30 @@
+# ===== 构建产物（可用 dotnet build 重现，不入库）=====
+bin/
+obj/
+*.user
+.vs/
+
+# ===== 插件发布包里的二进制（由 csproj 的 CopyToPluginFolder 自动拷贝）=====
+# info.lps / lang / icon.png 要入库，只有 plugin/ 下的 dll、pdb 排除
+**/plugin/
+*.pdb
+
+# ===== 临时备份 =====
+_backup_*/
+_backup_*/*
+
+# ===== 研究素材（约 2 GB 截图与样本，仓库放不下，另存网盘）=====
+_research/
+
+# ===== 删除暂存区 =====
+_trash/
+
+# ===== WorkBuddy / 编辑器项目数据 =====
+.workbuddy/
+.idea/
+*.swp
+
+# ===== 系统垃圾 =====
+Thumbs.db
+desktop.ini
+.DS_Store

@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <OutputType>Library</OutputType>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <UseWPF>true</UseWPF>
+    <ImportWindowsDesktopTargets>true</ImportWindowsDesktopTargets>
+    <AssemblyName>VPet.Plugin.VoiceLight</AssemblyName>
+    <SupportedOSPlatformVersion>7.0</SupportedOSPlatformVersion>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="1302_语音关灯\**" />
+    <EmbeddedResource Remove="1302_语音关灯\**" />
+    <None Remove="1302_语音关灯\**" />
+    <Page Remove="1302_语音关灯\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="LinePutScript" Version="1.11.9" />
+    <PackageReference Include="LinePutScript.Localization.WPF" Version="1.0.7" />
+    <PackageReference Include="Microsoft.CSharp" Version="4.7.0" />
+    <PackageReference Include="System.Management" Version="8.0.0" />
+    <PackageReference Include="System.Speech" Version="8.0.0" />
+    <PackageReference Include="TinyPinyin.Net" Version="1.0.2" />
+    <PackageReference Include="VPet-Simulator.Windows.Interface" Version="1.1.0.50" />
+  </ItemGroup>
+  <Target Name="CopyToPluginFolder" AfterTargets="Build">
+    <PropertyGroup>
+      <PluginDir>$(ProjectDir)1302_语音关灯\plugin\</PluginDir>
+      <PluginDll>$(PluginDir)$(AssemblyName).dll</PluginDll>
+      <PluginPdb>$(PluginDir)$(AssemblyName).pdb</PluginPdb>
+    </PropertyGroup>
+    <Message Text="Copying plugin to $(PluginDir)" Importance="high" />
+    <MakeDir Directories="$(PluginDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFiles="$(PluginDll)" OverWriteReadOnlyFiles="true" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(TargetDir)$(AssemblyName).pdb" DestinationFiles="$(PluginPdb)" OverWriteReadOnlyFiles="true" Condition="Exists('$(TargetDir)$(AssemblyName).pdb')" />
+  </Target>
+  <Target Name="CopyBundledDependencies" AfterTargets="Build">
+    <PropertyGroup>
+      <PluginDir>$(ProjectDir)1302_语音关灯\plugin\</PluginDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <BundledDll Include="$(TargetDir)System.Speech.dll" Condition="Exists('$(TargetDir)System.Speech.dll')" />
+      <BundledDll Include="$(TargetDir)System.Management.dll" Condition="Exists('$(TargetDir)System.Management.dll')" />
+      <BundledDll Include="$(TargetDir)System.CodeDom.dll" Condition="Exists('$(TargetDir)System.CodeDom.dll')" />
+      <BundledDll Include="$(TargetDir)TinyPinyin.dll" Condition="Exists('$(TargetDir)TinyPinyin.dll')" />
+    </ItemGroup>
+    <Copy SourceFiles="@(BundledDll)" DestinationFolder="$(PluginDir)" SkipUnchangedFiles="true" />
+  </Target>
+</Project>
