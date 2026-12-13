@@ -38,7 +38,7 @@
   </Target>
   <Target Name="CopyBundledDependencies" AfterTargets="Build">
     <PropertyGroup>
-      <PluginDir>$(ProjectDir)1302_语音关灯\plugin\</PluginDir>
+      <LibDir>$(ProjectDir)1302_语音关灯\lib\</LibDir>
     </PropertyGroup>
     <ItemGroup>
       <BundledDll Include="$(TargetDir)System.Speech.dll" Condition="Exists('$(TargetDir)System.Speech.dll')" />
@@ -46,6 +46,7 @@
       <BundledDll Include="$(TargetDir)System.CodeDom.dll" Condition="Exists('$(TargetDir)System.CodeDom.dll')" />
       <BundledDll Include="$(TargetDir)TinyPinyin.dll" Condition="Exists('$(TargetDir)TinyPinyin.dll')" />
     </ItemGroup>
-    <Copy SourceFiles="@(BundledDll)" DestinationFolder="$(PluginDir)" SkipUnchangedFiles="true" />
+    <MakeDir Directories="$(LibDir)" />
+    <Copy SourceFiles="@(BundledDll)" DestinationFolder="$(LibDir)" SkipUnchangedFiles="true" />
   </Target>
 </Project>

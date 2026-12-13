@@ -34,8 +34,15 @@ namespace VPet.Plugin.VoiceLight
                 if (!BundledAssemblies.Contains(name)) return null;
                 string dir = Path.GetDirectoryName(typeof(VoiceLightPlugin).Assembly.Location);
                 if (string.IsNullOrEmpty(dir)) return null;
-                string path = Path.Combine(dir, name + ".dll");
-                return File.Exists(path) ? Assembly.LoadFrom(path) : null;
+                // 依赖放在 mod 根目录的 lib\，不进 plugin\，避免被 VPet 代码插件扫描器拦下
+                var candidates = new[]
+                {
+                    Path.GetFullPath(Path.Combine(dir, "..", "lib", name + ".dll")),
+                    Path.Combine(dir, name + ".dll")
+                };
+                foreach (string path in candidates)
+                    if (File.Exists(path)) return Assembly.LoadFrom(path);
+                return null;
             }
             catch { return null; }
         }
