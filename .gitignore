@@ -9,6 +9,10 @@ obj/
 **/plugin/
 *.pdb
 
+# ===== 插件运行时依赖（由 csproj 的 CopyBundledDependencies 从 NuGet 输出拷入）=====
+# dotnet build 会重新生成，不占仓库体积
+**/lib/
+
 # ===== 临时备份 =====
 _backup_*/
 _backup_*/*
@@ -23,6 +27,7 @@ _trash/
 .workbuddy/
 .idea/
 *.swp
+*.miora
 
 # ===== 系统垃圾 =====
 Thumbs.db
