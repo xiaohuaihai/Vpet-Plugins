@@ -21,6 +21,9 @@
         <TextBlock Text="{ll:Str 唤醒保持（秒）}" Foreground="{DynamicResource DARKPrimaryText}" Margin="0,0,0,4"/>
         <TextBox x:Name="TbWakeWindow" Margin="0,0,0,12"/>
 
+        <TextBlock Text="{ll:Str 置信度门槛（0–1）}" Foreground="{DynamicResource DARKPrimaryText}" Margin="0,0,0,4"/>
+        <TextBox x:Name="TbMinConfidence" Margin="0,0,0,12"/>
+
         <CheckBox x:Name="CbHotkey" Content="{ll:Str 允许 Esc 恢复}" Margin="0,0,0,12"
                   Foreground="{DynamicResource DARKPrimaryText}"/>
 

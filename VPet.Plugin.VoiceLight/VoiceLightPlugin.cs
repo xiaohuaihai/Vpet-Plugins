@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -6,6 +7,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Threading;
 using LinePutScript.Localization.WPF;
 using VPet_Simulator.Windows.Interface;
 
@@ -61,6 +63,11 @@ namespace VPet.Plugin.VoiceLight
         private MenuItem _lightMenuItem;
         private MenuItem _debugMenuItem;
         private const string DebugLogName = "recognition-debug.log";
+        private const long DebugLogMaxBytes = 1024 * 1024;
+        private volatile bool _debugEnabled;
+        private readonly ConcurrentQueue<string> _debugLogQueue = new ConcurrentQueue<string>();
+        private DispatcherTimer _debugLogTimer;
+        private long _lastDebugLabelTick;
 
         /// <summary>存档里的宠物名字，未设定时回退为「萝莉斯」。</summary>
         private string PetName => GetSaveName(false);
@@ -96,7 +103,11 @@ namespace VPet.Plugin.VoiceLight
             if (!Set.Contains("OffBrightness")) Set.OffBrightness = 5;
             if (!Set.Contains("WakeWindow")) Set.WakeWindow = 5;
             if (!Set.Contains("HotkeyEnabled")) Set.HotkeyEnabled = true;
+            if (!Set.Contains("MinConfidence")) Set.MinConfidence = 0.5;
             if (string.IsNullOrWhiteSpace(Set.WakeWord)) Set.WakeWord = "萝莉斯";
+            ValidateWakeWordOrFallback();
+            _debugEnabled = Set.ShowRecognitionDebug;
+            EnsureDebugLogTimer();
 
             try { _brightness.TryInitialize(out _); } catch { }
 
@@ -140,10 +151,16 @@ namespace VPet.Plugin.VoiceLight
             try { MW.Dispatcher.ShutdownStarted += OnShutdownStarted; } catch { }
 
             _voice = new VoiceEngine();
-            _voice.CommandRecognized += cmd => MW.Dispatcher.Invoke(() => OnVoiceCommand(cmd));
-            _voice.WakeAcknowledged += () => MW.Dispatcher.Invoke(() =>
-                Say("在呢在呢，{1}！{0}竖起耳朵听着哦～", PetName, HostName));
-            _voice.RecognitionDebug += line => MW.Dispatcher.Invoke(() => OnRecognitionDebug(line));
+            _voice.DebugOutputEnabled = _debugEnabled;
+            _voice.CommandRecognized += cmd =>
+                MW.Dispatcher.BeginInvoke(new Action(() => OnVoiceCommand(cmd)));
+            _voice.WakeAcknowledged += () =>
+                MW.Dispatcher.BeginInvoke(new Action(() => Say("来了来了，{1}！", PetName, HostName)));
+            _voice.RecognitionDebug += line =>
+            {
+                if (!_debugEnabled) return;
+                MW.Dispatcher.BeginInvoke(new Action(() => OnRecognitionDebug(line)));
+            };
 
             if (Set.Enabled) StartListeningDelayed();
             SaveSettings();
@@ -151,6 +168,12 @@ namespace VPet.Plugin.VoiceLight
 
         private void OnShutdownStarted(object sender, EventArgs e)
         {
+            try
+            {
+                _debugLogTimer?.Stop();
+                FlushDebugLog();
+            }
+            catch { }
             if (!_lightsOff) return;
             try
             {
@@ -186,6 +209,9 @@ namespace VPet.Plugin.VoiceLight
         /// <summary>设置窗口保存后调用：同步热键、重建语法并按需重启聆听。</summary>
         public void ApplySettings()
         {
+            ValidateWakeWordOrFallback();
+            _debugEnabled = Set.ShowRecognitionDebug;
+            if (_voice != null) _voice.DebugOutputEnabled = _debugEnabled;
             SaveSettings();
 
             if (_hotkey != null)
@@ -227,10 +253,21 @@ namespace VPet.Plugin.VoiceLight
             });
         }
 
+        private void ValidateWakeWordOrFallback()
+        {
+            if (string.IsNullOrWhiteSpace(Set.WakeWord)) Set.WakeWord = "萝莉斯";
+            if (VoiceEngine.HasWakeConflict(Set.WakeWord, out var conflict))
+            {
+                string bad = Set.WakeWord;
+                Set.WakeWord = "萝莉斯";
+                Notify("唤醒词「{0}」和命令词「{1}」冲突，已自动换回「萝莉斯」～", 6000, bad, conflict);
+            }
+        }
+
         private void StartListening()
         {
             if (_voice == null || _voice.IsListening) return;
-            if (_voice.TryStart(Set.WakeWord, Set.WakeWindow, out var error))
+            if (_voice.TryStart(Set.WakeWord, Set.WakeWindow, Set.MinConfidence, out var error))
             {
                 MW.Dispatcher.Invoke(() =>
                 {
@@ -278,19 +315,52 @@ namespace VPet.Plugin.VoiceLight
 
         private void OnRecognitionDebug(string line)
         {
-            if (!Set.ShowRecognitionDebug) return;
-            try { MW.Main.LabelDisplayShow(line, 5000); } catch { }
+            if (!_debugEnabled) return;
             WriteDebugLog(line);
+            long now = Environment.TickCount64;
+            if (now - _lastDebugLabelTick < 300) return;
+            _lastDebugLabelTick = now;
+            try { MW.Main.LabelDisplayShow(line, 5000); } catch { }
+        }
+
+        private void EnsureDebugLogTimer()
+        {
+            if (_debugLogTimer != null) return;
+            _debugLogTimer = new DispatcherTimer
+            {
+                Interval = TimeSpan.FromMilliseconds(500)
+            };
+            _debugLogTimer.Tick += (s, e) => FlushDebugLog();
+            _debugLogTimer.Start();
         }
 
         private void WriteDebugLog(string line)
         {
+            if (string.IsNullOrEmpty(line)) return;
+            _debugLogQueue.Enqueue(line);
+        }
+
+        private void FlushDebugLog()
+        {
+            if (_debugLogQueue.IsEmpty) return;
+            var sb = new StringBuilder();
+            while (sb.Length < 64 * 1024 && _debugLogQueue.TryDequeue(out var line))
+                sb.AppendLine(line);
+            if (sb.Length == 0) return;
+
             try
             {
                 string dir = ModStorage.GetPath("VoiceLight");
                 Directory.CreateDirectory(dir);
                 string path = Path.Combine(dir, DebugLogName);
-                File.AppendAllText(path, line + Environment.NewLine, Encoding.UTF8);
+                var fi = new FileInfo(path);
+                if (fi.Exists && fi.Length >= DebugLogMaxBytes)
+                {
+                    string oldPath = Path.Combine(dir, "recognition-debug.old.log");
+                    try { File.Move(path, oldPath, true); }
+                    catch { try { File.Delete(path); } catch { } }
+                }
+                File.AppendAllText(path, sb.ToString(), Encoding.UTF8);
             }
             catch { }
         }
@@ -434,9 +504,14 @@ namespace VPet.Plugin.VoiceLight
                 _debugMenuItem.Click += (s, e) =>
                 {
                     Set.ShowRecognitionDebug = !Set.ShowRecognitionDebug;
+                    _debugEnabled = Set.ShowRecognitionDebug;
+                    if (_voice != null) _voice.DebugOutputEnabled = _debugEnabled;
                     SaveSettings();
                     UpdateDebugMenu();
-                    Say(Set.ShowRecognitionDebug ? "识别调试打开啦，听到的都会告诉你哦～" : "识别调试关上咯～");
+                    if (Set.ShowRecognitionDebug)
+                        Notify("识别调试打开啦，听到的都会告诉你哦～", 4000);
+                    else
+                        Notify("识别调试关上咯～", 4000);
                 };
                 menu.Items.Add(_debugMenuItem);
 

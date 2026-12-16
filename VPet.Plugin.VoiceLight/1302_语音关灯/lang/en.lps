@@ -14,7 +14,7 @@
 {0}悄悄把{1}的亮度拧回来啦，昨天的黑布收好咯～#{0} quietly turned {1}'s brightness back up; the dark blanket is put away~:|
 按 Esc 或喊“开灯”，{0}就回来啦#Press Esc or say "turn on the light" and {0} will come back:|
 {0}的 Esc 小开关没装上呢…不过{1}还能喊「开灯」叫{0}回来哦～#{0}'s Esc switch didn't get installed... but {1} can still say "light on" to call {0} back~:|
-在呢在呢，{1}！{0}竖起耳朵听着哦～#Here here, {1}! {0} has its ears pricked up~:|
+来了来了，{1}！#Here I am, {1}!:|
 {0}开始认真听啦，{1}喊一声「{2}」试试嘛～#{0} is listening carefully now, {1}—try saying "{2}"~:|
 {0}的小耳朵没连上呢：#{0}'s little ears didn't connect::|
 {0}把小耳朵收起来咯，{1}有事再喊我呀～#{0} tucked its little ears away; call me anytime, {1}~:|
@@ -29,3 +29,6 @@
 识别调试：关#Recognition debug: OFF:|
 识别调试打开啦，听到的都会告诉你哦～#Recognition debug is on; I'll tell you everything I hear~:|
 识别调试关上咯～#Recognition debug is off~:|
+置信度门槛（0–1）#Confidence threshold (0-1):|
+唤醒词不能与命令词「{0}」相同、互相包含或同音，请换一个。#The wake word cannot equal, contain, be contained in, or sound the same as command "{0}". Please choose another.:|
+唤醒词「{0}」和命令词「{1}」冲突，已自动换回「萝莉斯」～#Wake word "{0}" conflicts with command "{1}", so it was reset to the default pet name~:|

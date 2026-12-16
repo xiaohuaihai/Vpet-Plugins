@@ -37,6 +37,13 @@ namespace VPet.Plugin.VoiceLight
             set => SetDouble("WakeWindow", value);
         }
 
+        /// <summary>低于该置信度的识别结果忽略；0–1，0 表示不过滤。</summary>
+        public double MinConfidence
+        {
+            get => GetDouble("MinConfidence", 0.5);
+            set => SetDouble("MinConfidence", System.Math.Min(1, System.Math.Max(0, value)));
+        }
+
         /// <summary>是否注册 Esc 全局恢复热键。</summary>
         public bool HotkeyEnabled
         {

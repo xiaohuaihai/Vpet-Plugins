@@ -14,6 +14,7 @@ namespace VPet.Plugin.VoiceLight
     {
         private const int MaxCandidates = 16;
         private const int AlternativesPerChar = 3;
+        private const int PoolSizePerPinyin = 8;
 
         // 常用字表：同音字候选优先从这里取，避免生成「伌/佁」这类几乎用不到的字。
         private const string CommonChars =
@@ -24,18 +25,22 @@ namespace VPet.Plugin.VoiceLight
         private static Dictionary<string, List<char>> BuildReverseMap()
         {
             var map = new Dictionary<string, List<char>>(StringComparer.OrdinalIgnoreCase);
-            for (int code = 0x4E00; code <= 0x9FA5; code++)
+
+            void Add(char ch)
             {
-                char ch = (char)code;
+                if (ch < 0x4E00 || ch > 0x9FA5) return;
                 string py = PinyinHelper.GetPinyin(ch.ToString(), "");
-                if (string.IsNullOrEmpty(py)) continue;
+                if (string.IsNullOrEmpty(py)) return;
                 if (!map.TryGetValue(py, out var list))
                 {
-                    list = new List<char>(8);
+                    list = new List<char>(PoolSizePerPinyin);
                     map[py] = list;
                 }
-                if (list.Count < 8) list.Add(ch);
+                if (list.Count < PoolSizePerPinyin && !list.Contains(ch)) list.Add(ch);
             }
+
+            // 只从常用字表建池：CommonChars 个别韵母覆盖不全时宁可少给候选，也不拿生僻字凑数
+            foreach (char ch in CommonChars) Add(ch);
             return map;
         }
 
@@ -66,13 +71,15 @@ namespace VPet.Plugin.VoiceLight
             char[] chars = wakeWord.ToCharArray();
             for (int i = 0; i < chars.Length && result.Count < MaxCandidates; i++)
             {
-                string py = PinyinHelper.GetPinyin(chars[i].ToString(), "");
+                char current = chars[i];
+                if (current < 0x4E00 || current > 0x9FA5) continue;   // 非汉字不做同音替换
+                string py = PinyinHelper.GetPinyin(current.ToString(), "");
                 if (string.IsNullOrEmpty(py) || !ReverseMap.TryGetValue(py, out var list)) continue;
 
                 int added = 0;
                 var ordered = list
-                    .Where(c => c != chars[i])
-                    .OrderBy(c => CommonChars.IndexOf(c) >= 0 ? 0 : 1)
+                    .Where(c => c != current)
+                    .OrderBy(c => { int idx = CommonChars.IndexOf(c); return idx >= 0 ? idx : int.MaxValue; })
                     .ThenBy(c => c);
 
                 foreach (char alt in ordered)
