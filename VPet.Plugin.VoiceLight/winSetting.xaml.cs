@@ -20,6 +20,7 @@ namespace VPet.Plugin.VoiceLight
             TbOffBrightness.Text = s.OffBrightness.ToString("0", CultureInfo.InvariantCulture);
             TbWakeWindow.Text = s.WakeWindow.ToString("0", CultureInfo.InvariantCulture);
             CbHotkey.IsChecked = s.HotkeyEnabled;
+            CbDebug.IsChecked = s.ShowRecognitionDebug;
         }
 
         private void BtnSave_Click(object sender, RoutedEventArgs e)
@@ -30,6 +31,7 @@ namespace VPet.Plugin.VoiceLight
             s.OffBrightness = ParseNumber(TbOffBrightness.Text, 5, 0, 100);
             s.WakeWindow = ParseNumber(TbWakeWindow.Text, 5, 1, 30);
             s.HotkeyEnabled = CbHotkey.IsChecked == true;
+            s.ShowRecognitionDebug = CbDebug.IsChecked == true;
             plugin.ApplySettings();
             Close();
         }

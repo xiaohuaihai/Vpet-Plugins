@@ -41,7 +41,9 @@
       <LibDir>$(ProjectDir)1302_语音关灯\lib\</LibDir>
     </PropertyGroup>
     <ItemGroup>
-      <BundledDll Include="$(TargetDir)System.Speech.dll" Condition="Exists('$(TargetDir)System.Speech.dll')" />
+      <!-- NuGet 的 lib/net8.0 是占位程序集，运行时会抛 PlatformNotSupportedException；必须打包 runtimes/win 的实现 -->
+      <BundledDll Include="$(NuGetPackageRoot)system.speech\8.0.0\runtimes\win\lib\net8.0\System.Speech.dll"
+                  Condition="Exists('$(NuGetPackageRoot)system.speech\8.0.0\runtimes\win\lib\net8.0\System.Speech.dll')" />
       <BundledDll Include="$(TargetDir)System.Management.dll" Condition="Exists('$(TargetDir)System.Management.dll')" />
       <BundledDll Include="$(TargetDir)System.CodeDom.dll" Condition="Exists('$(TargetDir)System.CodeDom.dll')" />
       <BundledDll Include="$(TargetDir)TinyPinyin.dll" Condition="Exists('$(TargetDir)TinyPinyin.dll')" />

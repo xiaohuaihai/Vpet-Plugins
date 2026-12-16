@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -58,6 +59,8 @@ namespace VPet.Plugin.VoiceLight
         private bool _hotkeyRegistered;
         private MenuItem _listenMenuItem;
         private MenuItem _lightMenuItem;
+        private MenuItem _debugMenuItem;
+        private const string DebugLogName = "recognition-debug.log";
 
         /// <summary>存档里的宠物名字，未设定时回退为「萝莉斯」。</summary>
         private string PetName => GetSaveName(false);
@@ -103,9 +106,11 @@ namespace VPet.Plugin.VoiceLight
                 try
                 {
                     bool restored = _brightness.IsSupported && Set.SavedBrightnessValue >= 0 && _brightness.Restore();
-                    Set.LightsOff = false;
                     if (restored)
+                    {
+                        Set.LightsOff = false;
                         Notify("{0}悄悄把{1}的亮度拧回来啦，昨天的黑布收好咯～", 5000, PetName, HostName);
+                    }
                 }
                 catch { }
             }
@@ -138,6 +143,7 @@ namespace VPet.Plugin.VoiceLight
             _voice.CommandRecognized += cmd => MW.Dispatcher.Invoke(() => OnVoiceCommand(cmd));
             _voice.WakeAcknowledged += () => MW.Dispatcher.Invoke(() =>
                 Say("在呢在呢，{1}！{0}竖起耳朵听着哦～", PetName, HostName));
+            _voice.RecognitionDebug += line => MW.Dispatcher.Invoke(() => OnRecognitionDebug(line));
 
             if (Set.Enabled) StartListeningDelayed();
             SaveSettings();
@@ -204,6 +210,8 @@ namespace VPet.Plugin.VoiceLight
                 }
             }
 
+            UpdateDebugMenu();
+
             if (_voice == null) return;
             if (_voice.IsListening) _voice.Stop();
             if (Set.Enabled) StartListeningDelayed();
@@ -260,6 +268,31 @@ namespace VPet.Plugin.VoiceLight
         {
             if (_lightMenuItem == null) return;
             _lightMenuItem.Header = _lightsOff ? "立即开灯".Translate() : "立即关灯".Translate();
+        }
+
+        private void UpdateDebugMenu()
+        {
+            if (_debugMenuItem == null) return;
+            _debugMenuItem.Header = Set.ShowRecognitionDebug ? "识别调试：开".Translate() : "识别调试：关".Translate();
+        }
+
+        private void OnRecognitionDebug(string line)
+        {
+            if (!Set.ShowRecognitionDebug) return;
+            try { MW.Main.LabelDisplayShow(line, 5000); } catch { }
+            WriteDebugLog(line);
+        }
+
+        private void WriteDebugLog(string line)
+        {
+            try
+            {
+                string dir = ModStorage.GetPath("VoiceLight");
+                Directory.CreateDirectory(dir);
+                string path = Path.Combine(dir, DebugLogName);
+                File.AppendAllText(path, line + Environment.NewLine, Encoding.UTF8);
+            }
+            catch { }
         }
 
         private void OnVoiceCommand(VoiceCommand command)
@@ -392,6 +425,20 @@ namespace VPet.Plugin.VoiceLight
                 };
                 _lightMenuItem.Click += (s, e) => ToggleLightsManually();
                 menu.Items.Add(_lightMenuItem);
+
+                _debugMenuItem = new MenuItem
+                {
+                    Header = Set.ShowRecognitionDebug ? "识别调试：开".Translate() : "识别调试：关".Translate(),
+                    HorizontalContentAlignment = System.Windows.HorizontalAlignment.Center
+                };
+                _debugMenuItem.Click += (s, e) =>
+                {
+                    Set.ShowRecognitionDebug = !Set.ShowRecognitionDebug;
+                    SaveSettings();
+                    UpdateDebugMenu();
+                    Say(Set.ShowRecognitionDebug ? "识别调试打开啦，听到的都会告诉你哦～" : "识别调试关上咯～");
+                };
+                menu.Items.Add(_debugMenuItem);
 
                 MW.Main.ToolBar.MenuDIY.Items.Add(menu);
             }

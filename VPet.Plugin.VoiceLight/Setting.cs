@@ -44,6 +44,13 @@ namespace VPet.Plugin.VoiceLight
             set => SetBool("HotkeyEnabled", value);
         }
 
+        /// <summary>识别调试：把 SAPI 听到的文本、置信度与判断结果显示出来并写日志。</summary>
+        public bool ShowRecognitionDebug
+        {
+            get => GetBool("ShowRecognitionDebug");
+            set => SetBool("ShowRecognitionDebug", value);
+        }
+
         /// <summary>关灯状态持久化：异常退出后重启可自动还原亮度。</summary>
         public bool LightsOff
         {

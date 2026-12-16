@@ -24,3 +24,8 @@
 好嘞～{0}给{1}把灯灯藏起来啦，黑布呼～盖好！#Okay~ {0} hid the lights for {1}; blanket on, whoosh~ all done!:|
 开灯开灯～{1}的小屋亮起来咯，{0}完成啦～#Lights on, lights on~ {1}'s little room is bright again, {0} did it~:|
 {0}的小菜单摔了一跤…{1}等等，{0}再摆好嘛～#{0}'s little menu took a tumble... hold on, {1}, {0} will set it right~:|
+显示识别调试#Show recognition debug:|
+识别调试：开#Recognition debug: ON:|
+识别调试：关#Recognition debug: OFF:|
+识别调试打开啦，听到的都会告诉你哦～#Recognition debug is on; I'll tell you everything I hear~:|
+识别调试关上咯～#Recognition debug is off~:|

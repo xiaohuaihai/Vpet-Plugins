@@ -24,6 +24,9 @@
         <CheckBox x:Name="CbHotkey" Content="{ll:Str 允许 Esc 恢复}" Margin="0,0,0,12"
                   Foreground="{DynamicResource DARKPrimaryText}"/>
 
+        <CheckBox x:Name="CbDebug" Content="{ll:Str 显示识别调试}" Margin="0,0,0,12"
+                  Foreground="{DynamicResource DARKPrimaryText}"/>
+
         <TextBlock Text="{ll:Str 使用系统默认麦克风；可在 Windows 声音设置中切换设备。}"
                    Foreground="{DynamicResource DARKPrimaryText}" TextWrapping="Wrap" Margin="0,0,0,12"/>
 
