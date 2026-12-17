@@ -101,7 +101,7 @@ namespace VPet.Plugin.VoiceLight
             // 默认语音关闭；亮度相关给安全默认值
             if (!Set.Contains("Enabled")) Set.Enabled = false;
             if (!Set.Contains("OffBrightness")) Set.OffBrightness = 5;
-            if (!Set.Contains("WakeWindow")) Set.WakeWindow = 5;
+            if (!Set.Contains("WakeWindow")) Set.WakeWindow = 8;
             if (!Set.Contains("HotkeyEnabled")) Set.HotkeyEnabled = true;
             if (!Set.Contains("MinConfidence")) Set.MinConfidence = 0.5;
             if (string.IsNullOrWhiteSpace(Set.WakeWord)) Set.WakeWord = "萝莉斯";

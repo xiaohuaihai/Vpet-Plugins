@@ -47,7 +47,7 @@ namespace VPet.Plugin.VoiceLight
         private SpeechRecognitionEngine _engine;
         private string _wakeWord = string.Empty;
         private List<string> _wakeCandidates = new List<string>();
-        private double _wakeWindow = 5;
+        private double _wakeWindow = 8;
         private double _minConfidence = 0.5;
         private DateTime _wakeUntil = DateTime.MinValue;
         private DateTime _lastWakeAck = DateTime.MinValue;
@@ -92,7 +92,7 @@ namespace VPet.Plugin.VoiceLight
                 }
 
                 _wakeWord = string.IsNullOrWhiteSpace(wakeWord) ? "萝莉斯" : wakeWord.Trim();
-                _wakeWindow = wakeWindowSeconds <= 0 ? 5 : wakeWindowSeconds;
+                _wakeWindow = wakeWindowSeconds <= 0 ? 8 : wakeWindowSeconds;
                 _minConfidence = Math.Min(1, Math.Max(0, minConfidence));
                 _wakeCandidates = PinyinMatcher.BuildWakeCandidates(_wakeWord);
                 _wakeUntil = DateTime.MinValue;

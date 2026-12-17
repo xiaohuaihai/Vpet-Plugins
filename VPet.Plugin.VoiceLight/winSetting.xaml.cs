@@ -42,7 +42,7 @@ namespace VPet.Plugin.VoiceLight
             s.Enabled = CbEnabled.IsChecked == true;
             s.WakeWord = wakeWord;
             s.OffBrightness = ParseNumber(TbOffBrightness.Text, 5, 0, 100);
-            s.WakeWindow = ParseNumber(TbWakeWindow.Text, 5, 1, 30);
+            s.WakeWindow = ParseNumber(TbWakeWindow.Text, 8, 1, 30);
             s.MinConfidence = ParseNumber(TbMinConfidence.Text, 0.5, 0, 1);
             s.HotkeyEnabled = CbHotkey.IsChecked == true;
             s.ShowRecognitionDebug = CbDebug.IsChecked == true;

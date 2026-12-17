@@ -33,7 +33,7 @@ namespace VPet.Plugin.VoiceLight
         /// <summary>唤醒后可直接说命令的窗口秒数。</summary>
         public double WakeWindow
         {
-            get => GetDouble("WakeWindow", 5);
+            get => GetDouble("WakeWindow", 8);
             set => SetDouble("WakeWindow", value);
         }
 
